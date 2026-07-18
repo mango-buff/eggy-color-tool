@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='50' y='50' font-size='90' text-anchor='middle' dominant-baseline='central'>🎨</text></svg>">
+    <title>蛋仔派对颜色代码工具</title>
+    <!-- 外部样式 -->
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+    <!-- ============================================================
+    APP 容器
+    ============================================================ -->
+    <div class="app-container" id="app">
+
+        <!-- HEADER -->
+        <div class="app-header">
+            <span class="logo">🎨</span>
+            <h1>蛋仔派对颜色代码工具</h1>
+        </div>
+
+        <!-- 文本输入 -->
+        <div class="field-group">
+            <div class="field-label">
+                <span>📝 输入文本</span>
+                <span class="hint" id="charCount">0 字</span>
+            </div>
+            <input type="text" class="text-input" id="textInput" placeholder="输入你想要上色的文字..." value="蛋仔派对真有趣" />
+            <div class="input-hint" id="inputHint">
+                <span class="hint-icon">💡</span>
+                <span>渐变色建议至少输入4个字效果更佳哦~</span>
+            </div>
+        </div>
+
+        <!-- 模式切换 -->
+        <div class="field-group">
+            <div class="mode-toggle" id="modeToggle">
+                <button class="mode-btn active" data-mode="single">🖌️ 单色</button>
+                <button class="mode-btn" data-mode="gradient">🌈 渐变色</button>
+            </div>
+        </div>
+
+        <!-- 颜色条 -->
+        <div class="field-group">
+            <div class="field-label">
+                <div class="label-with-tip" id="colorBarLabel">
+                    <span>🎯 预览色条</span>
+                    <span class="tip" id="colorBarTip">（tips:点击色条调整颜色）</span>
+                </div>
+            </div>
+            <div class="color-bar-wrap">
+                <!-- 顶部起点/终点触发器 -->
+                <div class="top-colors" id="topColors">
+                    <div class="color-picker-trigger start" id="startTrigger"></div>
+                    <div class="color-picker-trigger end" id="endTrigger"></div>
+                </div>
+                <!-- 渐变条 -->
+                <div class="color-bar-track" id="colorBarTrack">
+                    <div class="gradient-bg" id="gradientBg"></div>
+                </div>
+                <!-- 色标容器 -->
+                <div class="stops-container" id="stopsContainer"></div>
+                <!-- 底部颜色列表 -->
+                <div class="color-list" id="colorList"></div>
+            </div>
+        </div>
+
+        <!-- 预设 -->
+        <div class="field-group" id="presetGroup">
+            <div class="field-label">
+                <div class="label-with-tip">
+                    <span>⚡ 预设</span>
+                    <span class="tip">（tips:点击以应用预设）</span>
+                </div>
+            </div>
+            <div class="preset-area">
+                <button class="preset-btn" id="presetHot">
+                    <span class="gradient-text">比较火的渐变色</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 预览 -->
+        <div class="field-group">
+            <div class="field-label"><span>👀 预览文本</span></div>
+            <div class="preview-box" id="previewBox">
+                <span style="color:#a6c0fe;">蛋</span><span style="color:#b5b1ef;">仔</span><span style="color:#c4a2e0;">派</span><span style="color:#e284c2;">对</span><span style="color:#a6c0fe;">真</span><span style="color:#b5b1ef;">有</span><span style="color:#c4a2e0;">趣</span>
+            </div>
+        </div>
+
+        <!-- 输出 -->
+        <div class="field-group">
+            <div class="field-label"><span>📋 输出代码</span></div>
+            <div class="output-wrapper">
+                <div class="output-box" id="outputBox">
+                    <span id="outputCode">#cA6C0FE蛋仔派对真有趣</span>
+                </div>
+                <button class="copy-btn" id="copyBtn">
+                    <span class="icon">📄</span> 复制
+                </button>
+            </div>
+            <div class="limit-warning" id="limitWarning">
+                <span class="warn-icon">⚠️</span>
+                <span>已超过蛋仔派对50字限制，可能无法发送！</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+    拾色器弹窗
+    ============================================================ -->
+    <div id="pickerModal">
+        <div class="picker-window">
+            <div class="picker-body">
+                <div class="picker-container" id="pickerContainer">
+                    <canvas id="picker-canvas" width="200" height="200"></canvas>
+                    <div class="picker-indicator" id="pickerIndicator"></div>
+                </div>
+                <div class="hue-container" id="hueContainer">
+                    <canvas id="hue-canvas" width="24" height="200"></canvas>
+                    <div class="hue-slider" id="hueSlider"></div>
+                </div>
+                <div class="picker-controls">
+                    <div class="picker-preview">
+                        <div class="preview-swatch" id="pickerPreviewSwatch"></div>
+                        <input type="text" class="hex-code" id="hexCode" value="#FFFFFF" maxlength="7" spellcheck="false" />
+                    </div>
+                    <div class="rgb-controls">
+                        <div class="rgb-item">
+                            <span class="rgb-label r">R</span>
+                            <input type="range" id="r-slider" min="0" max="255" value="255" />
+                            <input type="number" class="rgb-input" id="r-val" min="0" max="255" value="255" />
+                        </div>
+                        <div class="rgb-item">
+                            <span class="rgb-label g">G</span>
+                            <input type="range" id="g-slider" min="0" max="255" value="0" />
+                            <input type="number" class="rgb-input" id="g-val" min="0" max="255" value="0" />
+                        </div>
+                        <div class="rgb-item">
+                            <span class="rgb-label b">B</span>
+                            <input type="range" id="b-slider" min="0" max="255" value="0" />
+                            <input type="number" class="rgb-input" id="b-val" min="0" max="255" value="0" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="picker-buttons">
+                <button class="btn btn-cancel" id="pickerCancel">取消</button>
+                <button class="btn btn-confirm" id="pickerConfirm">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    外部 JavaScript
+    ============================================================ -->
+    <script src="js/color-utils.js"></script>
+    <script src="js/text-utils.js"></script>
+    <script src="js/picker.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+</html>
